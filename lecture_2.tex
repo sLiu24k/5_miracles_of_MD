@@ -1,0 +1,19 @@
+\section{Lecture 2}
+\subsection{A first non-Euclidean setting: prediction with expert advice}
+We start from an example where gradient descent does not work well. Then we give an algorithm that works well in this setting, and we will see in the future lectures that this algorithm is a special case of mirror descent.
+\paragraph{Problem setup.}
+Each time step $t\in [T]$, the algorithm picks an action $I_t \in [n]$. Simultaneously, the adversary picks a loss vector $\ell_t \in \{0,1\}^n$. The algorithm suffers loss $\ell_t(I_t)$. For example, everyday I would like to predict if it is going to rain tomorrow. I have $n$ experts, and each expert gives me a prediction. I pick one expert to follow, and I suffer the loss if the expert is wrong. The goal is to minimize the regret against the best expert in hindsight,
+\begin{align*}
+    R_T=\max_{i\in[n]} R_t^{(i)},\quad \text{where}\quad
+    R_T^{(i)}=\sum_{t=1}^T \ell_t(I_t) - \ell_t(i).
+\end{align*}
+\paragraph{Approach 1: Gradient descent} We can do gradient descent on $\ell_t(p):=\langle \ell_t,p\rangle$ where $p\in \Delta^{n-1}$ is a distribution over $[n]$. The gradient is $\nabla \ell_t(p)=\ell_t$. So the update is
+\begin{align*}
+    p_{t+1}=\proj_{\Delta^{n-1}}(p_t - \eta \ell_t),
+\end{align*}
+Recall that in the previous lecture we have that the regret is bounded by a range term and a variance term. Since we are in the simplex, choosing the norm to be $\ell_2$-norm\footnote{$\|x\|_p=(\sum_{k=1}^n |x_i|^n)^{1/n}$ for $n\ge 1$}, the range is going to be $1$.\footnote{One can show that $\|\cdot\|_1\le \|\cdot\|_2$ for $\RR^n$.} The variance is going to be $\|\ell_t\|_1\le n$ That is, for all $q\in \Delta_{n-1}$,
+\begin{align*}
+    \sum_{t=1}^T \langle \ell_t, p_t-q\rangle &\le \frac{\|q-p_1\|_1^2}{2\eta} + \sum_{t=1}^T \frac{\eta \|\ell_t\|^2}{2}  \\
+    &\le \frac{1}{2\eta} + \frac{\eta n T}{2}.
+\end{align*}
+Using AM-GM gives that the regret is bounded by $\sqrt{nT}$. This is not optimal. We will see an algorithm that gives $\sqrt{T\log n}$ regret, which is exponentially better in $n$.
