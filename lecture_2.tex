@@ -7,13 +7,137 @@ Each time step $t\in [T]$, the algorithm picks an action $I_t \in [n]$. Simultan
     R_T=\max_{i\in[n]} R_t^{(i)},\quad \text{where}\quad
     R_T^{(i)}=\sum_{t=1}^T \ell_t(I_t) - \ell_t(i).
 \end{align*}
-\paragraph{Approach 1: Gradient descent} We can do gradient descent on $\ell_t(p):=\langle \ell_t,p\rangle$ where $p\in \Delta^{n-1}$ is a distribution over $[n]$. The gradient is $\nabla \ell_t(p)=\ell_t$. So the update is
+\paragraph{Approach 1: Gradient descent} 
+First we note that if we choose $I_t\sim p_t$ where $p_t\in \Delta^{n-1}:=\{x\in \RR^n_+: \sum_{i=1}^n x_i=1\}$ is a distribution over $[n]$, then the expected regret is
+\begin{align*}
+    \mE_{I_t} [R_T^{(i)}] &= \mE_{I_t}\left[\sum_{t=1}^T \ell_t(I_t) - \ell_t(i)\right] \\
+    &= \sum_{t=1}^T \langle \ell_t, p_t\rangle - \ell_t(i) \\
+    &= \sum_{t=1}^T \langle \ell_t, p_t-e_i\rangle.
+\end{align*}
+We can do gradient descent on $\ell_t(p):=\langle \ell_t,p\rangle$ where $p\in \Delta^{n-1}$ is a distribution over $[n]$. The gradient is $\nabla \ell_t(p)=\ell_t$. So the update is
 \begin{align*}
     p_{t+1}=\proj_{\Delta^{n-1}}(p_t - \eta \ell_t),
 \end{align*}
 Recall that in the previous lecture we have that the regret is bounded by a range term and a variance term. Since we are in the simplex, choosing the norm to be $\ell_2$-norm\footnote{$\|x\|_p=(\sum_{k=1}^n |x_i|^n)^{1/n}$ for $n\ge 1$}, the range is going to be $1$.\footnote{One can show that $\|\cdot\|_1\le \|\cdot\|_2$ for $\RR^n$.} The variance is going to be $\|\ell_t\|_1\le n$ That is, for all $q\in \Delta_{n-1}$,
 \begin{align*}
-    \sum_{t=1}^T \langle \ell_t, p_t-q\rangle &\le \frac{\|q-p_1\|_1^2}{2\eta} + \sum_{t=1}^T \frac{\eta \|\ell_t\|^2}{2}  \\
+    \sum_{t=1}^T \langle \ell_t, p_t-q\rangle &\le \frac{\|q-p_1\|_1^2}{2\eta} + \sum_{t=1}^T \frac{\eta \|\ell_t\|_2^2}{2}  \\
     &\le \frac{1}{2\eta} + \frac{\eta n T}{2}.
 \end{align*}
 Using AM-GM gives that the regret is bounded by $\sqrt{nT}$. This is not optimal. We will see an algorithm that gives $\sqrt{T\log n}$ regret, which is exponentially better in $n$.
+
+One can think of the optimal solution of this problem to have a sparse structure where
+$q^*$ puts all the mass on the best expert in hindsight:
+\begin{align*}
+    i^* = \argmin_{i\in[n]} \sum_{t=1}^T \ell_t(i).
+\end{align*}
+However, gradient descent does not use this fact. We should move faster when we know that our current point is far from sparse. Mirror Descent (MD) modifies GD so that it moves faster in certain geometries. We will see that MD can be used to solve this problem optimally.
+\paragraph{Approach 2: multiplicative weights update}
+Now we introduce the multiplicative weights update (MWU) algorithm, which we will know later on that it is a special case of MD. The idea is to maintain weights $w_t\in \RR^n_+$ over the experts and then choose $I_t\sim p_t$ where $p_t=w_t/\|w_t\|_1$. Fix $w_1=(1,1,\dotsc,1)$ to be the initial weights. The update is at time step $t$,
+\begin{align*}
+    \forall i\in[n],\quad w_{t+1}(i) &= w_t(i)(1-\eta), \qquad &\text{if } \ell_t(i)=1,\\
+    w_{t+1}(i) &= w_t(i), \qquad &\text{if } \ell_t(i)=0.
+\end{align*}
+And in each round we play an arm sampled from $p_t=\frac{w_t}{\|w_t\|_1}$.
+Before we start the analysis, we would like to denote a few quantities for convenience. Let $L_t=\sum_{t'=1}^t \langle\ell_{t'}, p_{t'}\rangle$  and $L_t(i)=\sum_{t'=1}^t \ell_t(i)$ and $L_*=\min_{q\in \Delta_{k-1}}\sum_{t=1}^T \ip{\ell_t,q}$. Note that MWU is a randomized algorithm so we essentially defined $L_t=\mE_{I_1,\dotsc I_t}[\sum_{t'=1}^t \ell_{t'}(I_{t'})]$.
+\begin{theorem}[Very informal theorem of the performance of MWU]
+    \begin{align*}
+        L_T-L_*\le \sqrt{2T\log n}.
+    \end{align*}
+\end{theorem}
+
+\begin{proof}
+    The way we analyze MWU is to track $\|w_t\|_1$ and $\|w_{t+1}\|_1$:
+    \begin{align*}
+        \|w_{t+1}\| &= \|w_t\| - \eta \cdot \sum_{i:\ell_t(i)=1} w_t(i) = \|w_t\| - \eta \ip {\ell_t,w_t}\\
+        &= \|w_t\| - \eta \|w_t\|\ip{\ell_t,p_t}\\
+        &=(1-\eta \ip{\ell_t,p_t})\|w_t\|\\
+        &\le \|w_t\| \exp(-\eta \ip{\ell_t,p_t})\\
+        &\le\|w_1\| \exp\left(-\sum_{t'=1}^t\eta \ip{\ell_{t'},p_{t'}}\right)\\
+        &=\|w_1\|\exp(-\eta L_t)
+    \end{align*}
+    On the other hand, for $i=i^*$,\footnote{Note that $1-\eta<1$ so $(1-\eta)^{L_*}$ is the biggest element in $w_{t+1}$.}
+    \begin{align*}
+        \|w_{t+1}\|_1\ge w_{t+1}(i) &= w_t(i) \cdot (1-\eta)^{\ell_t(i)} \\
+        &=w_1(i)\cdot (1-\eta)^{L_t(i)}\\
+        &= w_1(i)\cdot (1-\eta)^{L_*} 
+    \end{align*}
+    Chaining the both sides gives that
+    \begin{align*}
+        n\exp(-\eta L_t) &\ge (1-\eta)^{L_*}.
+    \end{align*}
+    Taking $\log$ on both sides and reorganizing gives that
+    \begin{align*}
+        L_* &\ge \frac{\log(1/n)}{\log(1/(1-\eta))} + L_T(1-\eta)\\
+        L_T-L_* &\le \eta L_T + \frac{\log n}{\log(1/(1-\eta))}\\
+        &\le \sqrt{2\eta L_T\frac{\log n}{\log(1/(1-\eta))}}\\
+        &\le \sqrt{2T\log n}
+    \end{align*}
+    where the first $\le$ is reorganizing, the second $\le$ is AM-GM and the last one is by the fact that $\frac{\eta}{1-\eta}$ is decreasing on $(0,1)$ and doing analytic extension by taking $\eta\to 0$\footnote{Sebastien instead got a bound with $L_T-L^*\le g(L_*,\eta,\log n)$ for some function $g$. I wasn't able to follow that line of derivation so instead I used $L_T$. Please lmk if anyone knows how to use Sebastien's approach}.
+\end{proof}
+\textbf{CHAPTER 2. Mirror Descent and its second miracle}\\
+Mirror descent is a generalization of gradient descent. The gradient operator belongs to the dual space, in finite dimensional setting, since $\RR^d$ is isomorphic to its dual space, meaning the dual space is equivalent to the original space, we usually ignore this fact. However, in infinite dimensional setting, this is not true anymore. So we need to be careful about the definition of gradient. 
+Endow a convex subset $\cK$ of $\RR^d$ with a Riemannian structure, i.e., replace a uniform inner product with an inner product that depends on where you are in $\cK$: $\langle \cdot,\cdot\rangle_x$, for all $x\in \cK$. Note that once we change the definition of inner product, the definition of gradient also changes. Intuitively, in the original Euclidean space, the gradient is defined to be a vector such that 
+\begin{align*}
+    f(x+dx)\approx f(x) + \langle \nabla f(x), dx\rangle.
+\end{align*} 
+Now we want it to be $\grad_M f(x) $ such that
+\begin{align*}
+    f(x+dx)\approx f(x) + \langle \grad_M (f,x), dx\rangle_x\;.
+\end{align*}
+Now we instantiate the above intuition into \textbf{Hessian Manifold}. We will consider $M=(\cK, \ip{\cdot,\cdot}_x)$ such that $\ip{\cdot,\cdot}_x=\nabla^2 \phi(x)[\cdot,\cdot]$ for a smooth convex function $\phi$. This $\phi$ can be viewed as the prior information about the geometry of the space. Now $\grad_M f(x)=\nabla^2 \phi(x)^{-1}\nabla f(x)$, where $\nabla f$ is the original gradient in with the Euclidean inner product,. Intuitively, this can be viewed as a preconditioned gradient, i.e., a prior information encoded by $\phi$ is used to modify how fast we move in each direction. For example, if $\phi=f$, then $\grad_M f(x)=\nabla^2 f(x)^{-1}\nabla f(x)$ which is the Newton's method, which is known to adapt the step size according to the curvature of the function it is optimizing over. The mirror descent update rule is as follows:
+\begin{align*}
+    x_{t+1}&=x_t-\eta\cdot \grad_M f(x_t)\\
+    &=x_t - \eta \cdot \nabla^2 \phi(x_t)^{-1}\nabla f(x_t).
+\end{align*} 
+In GD, we characterize the distance between two points by the Euclidean distance, which we usually refer to the potential function. Now that we changed the geometry, 
+the question is how to define the potential function. The answer is Bregman divergence, and it is our second miracle. This is first spotted by Nemirovski in 1979. Let $\phi$ be a smooth convex function, we consider continuous time MD. 
+\paragraph{Continous time MD}
+Let $g:\RR\to\RR^n$ be a smooth vector field. One can think of it as the (sub)gradient Then the update rule of continuous time MD is characterized by the following ODE:
+\begin{align*}
+    \frac{d}{dt} x(t) =  -\nabla^2 \phi(x(t))^{-1} (\eta g(t)+\lambda(t)),
+\end{align*}
+where $\lambda(t)$ is in the normal cone of $\cK$ at $x(t)$, i.e., $\lambda(t)\in N_{\cK}(x(t))$, which is also the Lagrange multiplier.
+In gradient descent, we can think of the update rule as minimizing a linearized loss plus a potential function:
+\begin{align*}
+    x_{t+1}=\argmin_{x\in \cK} \eta \langle g_t,x\rangle + \frac{1}{2}\|x-x_t\|_2^2. 
+\end{align*}
+Now the MD update rule can be viewed as minimizing replacing the above norm with the ``norm'' induced by the new inner product \footnote{I'm not sure if it is a norm. Please correct me if I'm wrong.} $\|h\|_x^2=\nabla^2 \phi(x)[h,h]$:
+\begin{align*}
+    x_{t+1}=\argmin_{x\in \cK} \eta \langle g_t,x\rangle + \frac{1}{2}\|x-x_t\|_{x_t}^2,
+\end{align*}
+Or in the continuous time setting,
+\begin{align*}
+    x(t+dt)=\argmin_{x\in \cK} \eta \langle g(t),x\rangle + \frac{1}{2}\|x-x(t)\|_{x(t)}^2.
+\end{align*}
+It can be shown that the solution $x(t)$ exists and is unique $x(t)\in \cK$ and it stays in the set $\cK$. Intuitively, the reason why it stays in $\cK$ is that the directions of $\cN_\cK(x(t))$ is always pushing $x(t)$ back to $\cK$ when it is on the boundary of $\cK$. 
+\paragraph{Analysis} Similar to GD, we would like to analyze the potential function $D_\phi$. Let $y$ be the target point, in this case one could imagine it is the optimal point $x_*$, and $x(t)$ be the current point.
+\begin{align}
+    D_\phi(y,x_t)=\phi(y)-\phi(x(t))-\nabla\phi(x(t))^\top (y-x(t)).
+\end{align}
+We are interested in the evolution of $D_\phi(y,x(t))$ over time. Taking derivative on both sides gives that
+\begin{align*}
+    \frac{d}{dt} D_\phi(y,x(t)) &= -\nabla \phi(x(t))^\top \frac{d}{dt} x(t) - \left[(y-x(t))^\top \nabla^2 \phi(x(t)) \frac{d}{dt} x(t)+\nabla \phi(x(t))^\top\left(-\frac{d}{dt}x(t)\right)\right]\\
+    &=-(y-x(t))^\top \nabla^2 \phi(x(t)) \frac{d}{dt} x(t)\\
+    &=\eta (y-x(t))^\top (\eta g(t)+\lambda(t))\\
+    &\le \eta (y-x(t))^\top g(t),
+\end{align*}
+where the last line used the fact that $\lambda(t)\in N_\cK(x(t))$. Integrating over $t\in [0,T]$ gives that the regret against to any $y$ is bounded by
+\begin{align*}
+    D_\phi(y,x(T)) - D_\phi(y,x(0)) &\le \eta \int_0^T (x(t)-y)^\top g(t) dt\\
+    \int_0^T (x(t)-y)^\top g(t) dt &\le \frac{D_\phi(y,x(0))-D_\phi(y,x(T))}{\eta}\\
+    &\le \frac{D_\phi(y,x(0))}{\eta}.
+\end{align*}
+Note that $D_\phi$ is the range term and there is no variance term. This is because we are in continuous time setting, where we can think of the step size is arbitrarily small, so the variance term vanishes.
+This result states that for all $y\in \cK$, the regret is bounded by the initial distance between $x(0)$ and $y$ measured in Bregman divergence of $\phi$. But this is meaningless in the sense that one can make $\phi$ very flat then everything is going to be close. But on the other hand, if $\phi$ is very flat, then the Hessian is going to be very small, which means the step size is going to be very large, causing instability. So we need to balance these two effects. 
+Finally we motivate the update of the discrete time version. If we ignore the constraint, i.e., $\cK=\RR^d$, then looking at the update rule:
+\begin{align*}
+    \frac{d}{dt}x(t)&=-\nabla^2 \phi(x(t))^{-1} g(t)\\
+    \nabla^2\phi(x(t)) \frac{d}{dt} x(t)&=-g(t)\\
+    \frac{d}{dt} \nabla\phi(x(t)) &= -g(t).
+\end{align*}
+
+This motivates the following update rule in discrete time:
+\begin{align*}
+    \nabla \phi(x_{t+1}) = \nabla \phi(x_t) - \eta g_t.
+\end{align*}
+

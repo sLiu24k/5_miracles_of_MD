@@ -1,12 +1,12 @@
 # Fdb version 3
-["bibtex main"] 1758930576 "main.aux" "main.bbl" "main" 1758942252
+["bibtex main"] 1759172589 "main.aux" "main.bbl" "main" 1759260625
   "/usr/local/texlive/2022/texmf-dist/bibtex/bst/base/apalike.bst" 1292289607 24635 604dafcc79f521a11ea73e506e1fbd98 ""
-  "main.aux" 1758942252 6054 432ad36b5090ecf83bcbb34144d16dfa "pdflatex"
+  "main.aux" 1759260625 6280 cc74da4eea7ca933c535dcb91c2fe436 "pdflatex"
   "ref.bib" 1758908810 14233 38c09175af7c39e4c029aa7f3ca33d2b ""
   (generated)
   "main.bbl"
   "main.blg"
-["pdflatex"] 1758942251 "/Users/shuailiu/Documents/Projects/5_miracles_of_MD/main.tex" "main.pdf" "main" 1758942252
+["pdflatex"] 1759260624 "/Users/shuailiu/Documents/Projects/5_miracles_of_MD/main.tex" "main.pdf" "main" 1759260625
   "/Users/shuailiu/Documents/Projects/5_miracles_of_MD/main.tex" 1758930118 340 9056f73058a969d6d2670034ced86e9c ""
   "/usr/local/texlive/2022/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2022/texmf-dist/fonts/tfm/adobe/symbol/psyr.tfm" 1136768653 1408 5937f58aa508ea2cea4901c07d10f5fe ""
@@ -64,6 +64,7 @@
   "/usr/local/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb" 1248133631 32726 0a1aea6fcd6468ee2cf64d891f5c43c8 ""
   "/usr/local/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb" 1248133631 32569 5e5ddc8df908dea60932f3c484a54c0d ""
   "/usr/local/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb" 1248133631 32915 7bf7720c61a5b3a7ff25b0964421c9b6 ""
+  "/usr/local/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb" 1248133631 32587 1788b0c1c5b39540c96f5e42ccd6dae8 ""
   "/usr/local/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb" 1248133631 32716 08e384dc442464e7285e891af9f45947 ""
   "/usr/local/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb" 1248133631 32626 4f5c1b83753b1dd3a97d1b399a005b4b ""
   "/usr/local/texlive/2022/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb" 1248133631 37944 359e864bd06cde3b1cf57bb20757fb06 ""
@@ -312,15 +313,15 @@
   "/usr/local/texlive/2022/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1647878959 4410336 7d30a02e9fa9a16d7d1f8d037ba69641 ""
   "/usr/local/texlive/2022/texmf-var/web2c/pdftex/pdflatex.fmt" 1665262262 2826442 c92adee0a88fd657b74026a7a18e181a ""
   "/usr/local/texlive/2022/texmf.cnf" 1647878952 577 209b46be99c9075fd74d4c0369380e8c ""
-  "alias.sty" 1758862372 9914 eb5899907fdc4dfef469fd1b809888a3 ""
+  "alias.sty" 1759168119 9947 fba8385e7c3fcb0f357c35e462146e54 ""
   "images/grad_descent.jpg" 1758905638 118297 2efd123cd9f7196d8768c091ea00ad5e ""
   "images/normal_cone.jpg" 1758903918 325509 6714fa22507217f37c12a70b9ee936f9 ""
   "images/projection.jpeg" 1758904816 92783 5b1d589d027065f3f5ebe120d81481a9 ""
-  "lecture_1.tex" 1758941489 16150 b949f3202cfafc424e7981b14aeeef87 ""
-  "lecture_2.tex" 1758942250 2066 de896f5701f079a357328d82cb1abeb8 ""
-  "main.aux" 1758942252 6054 432ad36b5090ecf83bcbb34144d16dfa "pdflatex"
-  "main.bbl" 1758930576 257 704a0b31a0eddc139b5aef41072632d7 "bibtex main"
-  "main.out" 1758942252 1163 cd8dd80a23af5cb09c1dbac36119e15b "pdflatex"
+  "lecture_1.tex" 1759113420 16169 7d178b75de59f9af7fe90b80599fbad9 ""
+  "lecture_2.tex" 1759260623 12083 1b0545e07cea1e20e7a999c2bd9285ee ""
+  "main.aux" 1759260625 6280 cc74da4eea7ca933c535dcb91c2fe436 "pdflatex"
+  "main.bbl" 1759172589 257 704a0b31a0eddc139b5aef41072632d7 "bibtex main"
+  "main.out" 1759260625 1163 cd8dd80a23af5cb09c1dbac36119e15b "pdflatex"
   "main.tex" 1758930118 340 9056f73058a969d6d2670034ced86e9c ""
   (generated)
   "main.aux"
